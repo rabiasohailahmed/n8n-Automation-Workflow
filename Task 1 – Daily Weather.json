@@ -1,0 +1,134 @@
+{
+  "name": "Task 1 – Daily Weather.",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2275330e-ffaa-465f-b92a-14f6b0f0980f",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=24.86&longitude=67.01&current=temperature_2m,wind_speed_10m.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "4108f17c-4b9e-4a0c-8d40-4db8ff65f561",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "429f05c1-58bb-49ef-a6ec-ca2fb8aee10d",
+              "name": "=report",
+              "value": "=Good morning! Karachi is {{ $json.current.temperature_2m }}°C with wind at {{ $json.current.wind_speed_10m }} km/h.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "afe01b23-9af4-490e-a5c2-227a52c12ae9",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "rsohailahmed8900@gmail.com",
+        "subject": "Daily Karachi Weather Report",
+        "emailType": "text",
+        "message": "={{$json.report}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "af515278-7712-4e4a-8e40-a14db543b180",
+      "name": "Send a message",
+      "webhookId": "899a9c45-74b1-452c-b6bd-14b841a3dd59",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "FeNtqzcrQFE3B1Jn",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b4100979-e742-4eb8-9246-aad74f8a1e29",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1f2de19ed15d3c82f3f291d98a29fcd0cc51fd909199bb3849f8630a34024d18"
+  },
+  "nodeGroups": [],
+  "id": "TY0BIs1Q7UKpRv4M",
+  "tags": []
+}

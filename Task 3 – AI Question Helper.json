@@ -1,0 +1,149 @@
+{
+  "name": "Task 3 – AI Question Helper.",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Ask the AI Tutor",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Question",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        0,
+        0
+      ],
+      "id": "39269b9e-cb7e-4b18-b13c-8e94ee3c911d",
+      "name": "On form submission",
+      "webhookId": "b450faf7-a6c2-4bff-9884-1864bdde5672"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a friendly Grade 10 computer science tutor. Answer the question below\nin under 120 words, in simple English, with one real-life example.\nQuestion: {{ $json.Question }}",
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        224,
+        0
+      ],
+      "id": "e3ff0461-2991-4380-80a1-f379bc10856e",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        160,
+        208
+      ],
+      "id": "2a45b758-e4e6-49a0-afa6-cb8eee91b99d",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.Email }}",
+        "subject": "Your answer from the AI Tutor",
+        "emailType": "text",
+        "message": "=Your question: {{ $('On form submission').item.json.Question }} Answer: {{ $json.text }} — Sent automatically by n8n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        0
+      ],
+      "id": "626b0bf9-5fda-4e51-b5b9-0310229dbe82",
+      "name": "Send a message",
+      "webhookId": "4cca8f36-236f-4098-a82b-35bdcfc5e061",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "FeNtqzcrQFE3B1Jn",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c3ba7129-aa1f-4dc1-bb4c-db77f4fc94b1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1f2de19ed15d3c82f3f291d98a29fcd0cc51fd909199bb3849f8630a34024d18"
+  },
+  "nodeGroups": [],
+  "id": "7kkeB70VQd5ZRxjU",
+  "tags": []
+}
